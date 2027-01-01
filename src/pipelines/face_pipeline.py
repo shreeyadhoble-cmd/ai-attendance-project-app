@@ -50,9 +50,12 @@ def get_trained_model():
     
     for student in student_db:
         embedding = student.get('face_embedding')
-        if embedding:
-            X.append(np.array(embedding))
-            y.append(student.get('student_id'))
+        student_id = student.get('student_id')
+        if embedding and student_id is not None:
+            student_id_str = str(student_id).strip()
+            if student_id_str:
+                X.append(np.array(embedding))
+                y.append(student_id_str)
 
     if len(X) ==0:
         return 0
@@ -80,7 +83,7 @@ def predict_attendance(class_image_np):
 
     model_data = get_trained_model()
 
-    if not model_data:
+    if not model_data or not model_data.get('y'):
         return detected_student, [], len(encodings)
     
     clf = model_data['clf']
@@ -91,9 +94,12 @@ def predict_attendance(class_image_np):
 
     for encoding in encodings:
         if len(all_students)>= 2:
-            predicted_id= int(clf.predict([encoding])[0])
+            predicted_id = str(clf.predict([encoding])[0])
         else:
-            predicted_id = int(all_students[0])
+            predicted_id = str(all_students[0])
+
+        if predicted_id not in y_train:
+            continue
 
         student_embedding = X_train[y_train.index(predicted_id)]
 

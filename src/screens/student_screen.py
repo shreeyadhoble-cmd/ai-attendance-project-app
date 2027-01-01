@@ -66,10 +66,10 @@ def student_dashboard():
 
 
         stats = stats_map.get(sid,{"total":0, "attended": 0} )
-        def unenroll_button():
-                if st.button("Unenroll from tihs course", type='tertiary', width='stretch', icon=':material/delete_forever:'):
-                    unenroll_student_to_subject(student_id, sid)
-                    st.toast(f'Unenrolled from {sub['name']} successfully!')
+        def unenroll_button(subject_id=sid, subject_name=sub['name']):
+                if st.button("Unenroll from tihs course", key=f"unenroll_{subject_id}", type='tertiary', width='stretch', icon=':material/delete_forever:'):
+                    unenroll_student_to_subject(student_id, subject_id)
+                    st.toast(f'Unenrolled from {subject_name} successfully!')
                     st.rerun()
 
         with cols[i % 2]:
@@ -165,7 +165,10 @@ def student_screen():
 
                             voice_emb = None
                             if audio_data:
-                                voice_emb = get_voice_embedding(audio_data.read())
+                                voice_emb = get_voice_embedding(audio_data.getvalue())
+                                if voice_emb is None:
+                                    st.error('Voice enrollment failed. Please re-record your voice and try again.')
+                                    st.stop()
 
                             response_data = create_student(new_name, face_embedding=face_emb, voice_embedding=voice_emb)
 

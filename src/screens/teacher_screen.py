@@ -149,7 +149,9 @@ def teacher_tab_take_attendance():
 
                     if detected:
                         for sid in detected.keys():
-                            student_id = int(sid)
+                            if sid is None:
+                                continue
+                            student_id = str(sid)
 
                             all_detected_ids.setdefault(student_id, []).append(f"Photo {idx+1}")
 
@@ -167,7 +169,8 @@ def teacher_tab_take_attendance():
 
                     for node in enrolled_students:
                         student = node['students']
-                        sources = all_detected_ids.get(int(student['student_id']), [])
+                        student_id = student.get('student_id')
+                        sources = all_detected_ids.get(str(student_id), []) if student_id is not None else []
                         is_present= len(sources) > 0
 
                         results.append({

@@ -11,6 +11,9 @@ def load_voice_encoder():
 
 
 def get_voice_embedding(audio_bytes):
+    if not audio_bytes:
+        st.error('Voice recog error: empty audio recording.')
+        return None
     try:
         encoder = load_voice_encoder()
 
@@ -19,7 +22,7 @@ def get_voice_embedding(audio_bytes):
         embedding = encoder.embed_utterance(wav)
         return embedding.tolist()
     except Exception as e:
-        st.error('Voice recog error')
+        st.error(f'Voice recog error: {e}')
         return None
     
 
@@ -72,5 +75,5 @@ def process_bulk_audio(audio_bytes, candidates_dict, threshold=0.65):
 
         return identified_results
     except Exception as e:
-        st.error('Bulk process error')
+        st.error(f'Bulk process error: {e}')
         return {}
